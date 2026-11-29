@@ -1,6 +1,8 @@
 // Lab 7: Campus Cafe page (index.html). Test after each step.
 // If you use an AI tool, describe how you used it in a comment here.
-// AI use: I used an AI assistant (Claude) to help draft and explain this code. I tested it in the browser and I can explain every line.
+// AI use: // AI use: I used an AI assistant (Claude) to help draft the JavaScript code. I translate some of my code comments into English.
+// Some parts of the code I had not fully learned yet (for example new Set(), event.target.closest(), the ternary operator and the email regular expression), so I asked the AI to explain and teach them to me step by step.
+// I tested every part in the browser, and now I understand how all of the code works and can explain it.
 
 // PART B: CHANGE THE PAGE
 // - Set the h1 (#pageTitle) text to a title of your choice.
