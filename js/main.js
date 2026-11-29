@@ -45,6 +45,66 @@ themeBtn.addEventListener("click", function () {
 // - Save buttons toggle is-saved, the text Save / Saved and aria-pressed.
 //   #savedCount always shows how many items are saved.
 
+const tourList = document.querySelector("#tourList");
+const savedCount = document.querySelector("#savedCount");
+
+// Remember which item ids are saved, so the count stays correct and saved cards stay saved after filtering.
+const savedIds = new Set();
+
+// Turn a price number into text: Free, Under $5, or the dollar amount.
+function priceLabel(price) {
+  if (price === 0) {
+    return "Free";
+  }
+  if (price < 5) {
+    return "Under $5";
+  }
+  return "$" + price;
+}
+
+// Build the HTML for one card (the data comes from our own items array, not from the visitor).
+function cardHTML(item) {
+  const isSaved = savedIds.has(item.id);
+  return `
+    <div class="col-12 col-md-6 col-lg-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2>${item.title}</h2>
+          <p>Category: ${item.category}</p>
+          <p>Price: ${priceLabel(item.price)}</p>
+          <button type="button" class="btn-solid theme-primary save-btn${isSaved ? " is-saved" : ""}" data-id="${item.id}" aria-pressed="${isSaved}">${isSaved ? "Saved" : "Save"}</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+// Show how many items are saved right now.
+function updateSavedCount() {
+  savedCount.textContent = savedIds.size;
+}
+
+// One listener on #tourList handles every Save button (event delegation).
+tourList.addEventListener("click", function (event) {
+  const button = event.target.closest(".save-btn");
+  if (!button) {
+    return;
+  }
+  const id = Number(button.dataset.id);
+  if (savedIds.has(id)) {
+    savedIds.delete(id);
+  } else {
+    savedIds.add(id);
+  }
+  const isSaved = savedIds.has(id);
+  button.classList.toggle("is-saved", isSaved);
+  button.textContent = isSaved ? "Saved" : "Save";
+  button.setAttribute("aria-pressed", String(isSaved));
+  updateSavedCount();
+});
+
+// TEMPORARY (delete in the next step): draw all cards once with map and join.
+tourList.innerHTML = items.map(cardHTML).join("");
+
 // PART D: FILTER AND SEARCH
 // - Two state variables: activeCategory and query.
 // - One update() function: filter the items, draw them, update #count.
