@@ -111,3 +111,51 @@ tourList.innerHTML = items.map(cardHTML).join("");
 // - Category buttons (.filter-btn) set activeCategory, move is-active and aria-pressed.
 // - #searchBox (input event) sets query. Ignore capital letters.
 // - #count shows "Showing 3 of 8 items". If nothing matches, show a message.
+const searchBox = document.querySelector("#searchBox");
+const count = document.querySelector("#count");
+const filterButtons = document.querySelectorAll(".filter-btn");
+
+// The two state variables: the chosen category and the search text.
+let activeCategory = "All";
+let query = "";
+
+// Filter the items by category AND search text, draw the cards with map and join, and update the count.
+function update() {
+  const shown = items.filter(function (item) {
+    const matchesCategory = activeCategory === "All" || item.category === activeCategory;
+    const matchesQuery = item.title.toLowerCase().includes(query);
+    return matchesCategory && matchesQuery;
+  });
+
+  tourList.innerHTML = shown.map(cardHTML).join("");
+
+  if (shown.length === 0) {
+    count.textContent = "No items match your search. Try another word or category.";
+  } else {
+    count.textContent = `Showing ${shown.length} of ${items.length} items`;
+  }
+  updateSavedCount();
+}
+
+// Each category button sets activeCategory, moves is-active and aria-pressed, then redraws.
+filterButtons.forEach(function (button) {
+  // When a category button is clicked, make it the active one.
+  button.addEventListener("click", function () {
+    activeCategory = button.dataset.category;
+    filterButtons.forEach(function (other) {
+      const isActive = other === button;
+      other.classList.toggle("is-active", isActive);
+      other.setAttribute("aria-pressed", String(isActive));
+    });
+    update();
+  });
+});
+
+// Typing in the search box sets query (lowercase, no extra spaces) and redraws.
+searchBox.addEventListener("input", function () {
+  query = searchBox.value.trim().toLowerCase();
+  update();
+});
+
+// Draw the cards for the first time when the page loads.
+update();
